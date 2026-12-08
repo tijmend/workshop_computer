@@ -1,0 +1,5 @@
+=================================================
+The following changes were made to GB APU library
+
+1. add methods to get Ch 1+2 frequency in Gb_Apu.h
+2. add pitchshift to all synths in Gb_Oscs.cpp
