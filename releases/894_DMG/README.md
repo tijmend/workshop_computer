@@ -1,5 +1,5 @@
 # 894 DMG
-**Run gameboy roms on your workshop computer**
+## Run gameboy roms on your workshop computer
 This card implements an emulator for the original gameboy (DMG), capable of running ROM images with relatively accurate sound emulation. It is based on the [peanut_gb.h](https://github.com/deltabeard/Peanut-GB) emulator of the CPU and video unit (as developed by deltabeard), combined with the [Blargg](https://slack.net/~ant/libs/audio.html#Gb_Snd_Emu) audio emulator, a cycle-accurate implementation of the audio processing unit ("APU"). 
 
 Features:
@@ -12,12 +12,14 @@ Features:
  - Outputs CV and triggers for sound channels 1 and 2 will allow you to further integrate the emulator with your workshop system.
  - Disk mode for transferring rom and ram images to/from the workshop computer card.
 
-**Using a screen**
+ **A pre-compiled uf2 file can be found in the uf2/ subdirectory.**
+
+## Using a screen
 While the emulator can run headless, it's much more useful with a screen attached. I developed a solution to attach a cheap LCD screen to the workshop computer, but it requires a (simple and cheap) 3-IC circuit to drive it. The schematic is in the repo. 
 
 If you run headless, you will still have access to the "start" button from the workshop computer panel (see under interface), so you can use the card e.g. for simple chiptune playback in many cases.
 
-**Getting roms on your card: disk mode**
+## Getting roms on your card: disk mode
 The pre-compiled uf2 card  doesn't come with a ROM image. You will need a rom image with a ".gb" extension.
 
 To enter **disk mode**, connect the workshop computer to a real computer by USB. Reset the workshop computer while holding its toggle switch in the down position. The LEDs will start flashing in a pattern, with each row lighting up in sequence.
@@ -31,7 +33,7 @@ Eject the virtual flash drive to finish the operation! At this point the worksho
 
 (Note, if the file written to the virtual flash drive is unrecognised, the leds may show "?" and in some cases it may also be necessary to reset and rewrite the ROM image to the flash drive, as the conversion may have only partially succeeded.)
 
-**Interface**
+## Interface
 * Audio 1 and 2: emulator audio output L and R
 * Big knob: pitch shift audio output
 * CV 1 and 2: track the pitch of audio channels 1 and 2
@@ -43,19 +45,19 @@ Eject the virtual flash drive to finish the operation! At this point the worksho
 * (With a keyboard attached) key z = "A", key x = "B", return = "start", backspace = "select", tab = "select". 
 * (With a keyboard attached) ESC saves the content of battery RAM to the workshop computer card. The workshop computer SRAM has no battery (obviously), so if you don't do this the emulator's RAM contents will be lost on restart.
 
-**Implementation**
+## Implementation
 This card runs the computer at 192 MHz. ROM images are stored in the QSPI flash. A copy of the battery RAM is also stored in flash and copied to SRAM on startup. Peanut_gb.h (V1.3.0) runs on core 1 and the Blargg sound APU emulation (V0.1.4) runs on core 0 together with the audio callback. Video output is off-loaded to DMA. Both peanut_gb.h and the Blargg library have been slightly modified for better performance on the workshop computer hardware, I did my best to document the changes.
 
 The cores exchange sound events through a FIFO channel using an exact audio timestamp. This makes the timing of the audio emulation more or less cycle-accurate and allows, for example, sample playback in LSDJ. Nevertheless, some limitations exist. Peanut_gb.h has a clear focus on speed above accuracy, which means audio timing is in some cases not 100% cycle-accurate. In addition, the Blargg sound library does not implement all of the gameboy APU [quirks](https://gbdev.gg8.se/wiki/articles/Gameboy_sound_hardware). The latest versions of LSDJ (v9.x.x) seem to depend on some of those quirks to implement envelopes and therefore will not work correctly (I didn't really investigate this up to now).
 
-**license**
+## License
 This project is licensed under the GNU General Public License (GPL). Some individual components may be subject to their own licenses. See the LICENSE files in the project root and its subdirectories for details.
 
-**Version and future**
+## Version and future
 V0.1 - initial version
 
 Future work:
-- See if the audio quirks needed for LSDJ can be implemented
+- See if the audio quirks needed for recent LSDJ versions can be implemented
 - Allow bigger roms on 16MB cards
 - Rewrite the display driver to support interlacing, as this will give a little bit more CPU headroom in the emulation (not sure if needed).
 - USB video out over WebSerial (maybe)
