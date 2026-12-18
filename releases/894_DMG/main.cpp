@@ -7,6 +7,8 @@
 
 #define USE_WALNUT 0
 
+#define SERIAL_SYNC 1 // Inject sync into serial port for LSDJ
+
 #include <cstddef>
 #include "romsymbols.h"
 #include "memory.h"
@@ -232,6 +234,9 @@ public:
 		gb.vram = vram;
 		gb_init_lcd(&gb, lcd_draw_line);
 		gb.direct.interlace = 0;
+		#if SERIAL_SYNC
+		gb_init_serial(&gb, nullptr, serial_rx);
+		#endif
 		
 		// initialise counters for core CPU loop
 		gb.counter.cpu_time = 0;
@@ -338,6 +343,16 @@ public:
 		// audio DAC outputs
 		AudioOut1(out_buf[((audio_readhead*AUDIO_BLOCK_SIZE)+sampleCount)<<1]>>4);
 		AudioOut2(out_buf[(((audio_readhead*AUDIO_BLOCK_SIZE)+sampleCount)<<1)+1]>>4);
+
+		#if SERIAL_SYNC
+		if (PulseIn1RisingEdge()) {
+			// predict next pulse
+			uint32_t now = audio_time + sound_ticks_needed(sampleCount);
+			next_sync_period = now - previous_sync_edge;
+			next_sync_edge = now + next_sync_period;
+			previous_sync_edge = now;
+		}
+		#endif
 
 		// advance counters
 		if (++sampleCount == AUDIO_BLOCK_SIZE) 

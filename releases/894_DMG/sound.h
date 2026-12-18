@@ -37,6 +37,10 @@ extern uint32_t store_trigger;
 
 extern int pitchshift;
 
+extern uint32_t previous_sync_edge;
+extern volatile uint32_t next_sync_edge;
+extern volatile uint32_t next_sync_period;
+
 // inline the writes to Blargg
 inline __attribute__((always_inline))
 void audio_write_internal(uint_fast32_t counter, uint16_t addr, uint8_t data){ apu.write_register(counter,addr,data); }

@@ -74,3 +74,50 @@ uint32_t gb_cpu_time()
 {
     return gb.counter.cpu_time;
 }
+
+// Serial sync function for LSDJ
+inline __attribute__((always_inline))
+enum gb_serial_rx_ret_e serial_rx(struct gb_s* gb, uint8_t* rx)
+{
+    enum {
+        WAIT_HALF,
+        WAIT_FULL,
+        WAIT_NEXT_PREDICTION
+    };
+
+    static uint32_t wait = 0;
+    static uint32_t edge_handled = 0;
+    static uint32_t state = WAIT_HALF;
+
+    // under stable clock, at the half edge we can be sure a new prediction has arrived
+    // this also handles the case when clock stopped (no new predictions) => sync halts
+    if (state == WAIT_NEXT_PREDICTION) {
+        if (edge_handled == next_sync_edge) return GB_SERIAL_RX_NO_CONNECTION;
+
+        wait += next_sync_period >> 1;      // next deadline is the half period
+        state = WAIT_HALF;
+    }
+
+    if (gb->counter.cpu_time - wait < 0x80000000u) {
+        if (state == WAIT_HALF) {
+            *rx = 0x00;
+            wait = next_sync_edge;          // next deadline is the next_sync_edge 
+            edge_handled = next_sync_edge;
+            state = WAIT_FULL;
+        } else {
+            *rx = 0xFF;
+            state = WAIT_NEXT_PREDICTION;
+        }
+        return GB_SERIAL_RX_SUCCESS;
+    }
+
+    // watch if next edge moves in front of dead line, then we resync to the predictor
+    // this handles the case when a clock is restarted (long gap between pulses becomes short)
+    if ((next_sync_edge - wait) > 0x80000000u) {
+        wait = (state == WAIT_HALF)
+            ? next_sync_edge - (next_sync_period >> 1)
+            : next_sync_edge;
+    }
+
+    return GB_SERIAL_RX_NO_CONNECTION;
+}

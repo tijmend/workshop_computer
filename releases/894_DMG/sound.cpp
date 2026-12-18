@@ -13,6 +13,9 @@ alignas(4) volatile __scratch_x("audiocore")    uint32_t audio_writehead = QUEUE
 alignas(4) volatile                             uint32_t audio_time = 0;                    // owned by core 0 but read by core 1
 alignas(4) volatile                             uint32_t underflow = 0;                     // core 0
 alignas(4)          __scratch_x("audiocore")    uint32_t store_trigger = 0;                 // core 0
+alignas(4)          __scratch_x("audiocore")    uint32_t previous_sync_edge = 0;            // core 0
+alignas(4) volatile __scratch_y("peanut")       uint32_t next_sync_edge = 0;                // owned by core 0 but read by core 1
+alignas(4) volatile __scratch_y("peanut")       uint32_t next_sync_period = 0;              // owned by core 0 but read by core 1
 
 // declare APU class
 //
